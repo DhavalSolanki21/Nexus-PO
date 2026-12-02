@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f5f1" />
+  <title>Nexus Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Nexus Operations home"><span class="brand-mark">N</span><span>NEXUS <i>OPERATIONS</i></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-item" data-page="orders"><span class="nav-icon">▤</span>Purchase orders<span id="order-nav-count" class="nav-count">0</span></button>
+        <button class="nav-item" data-page="inventory"><span class="nav-icon">◈</span>Inventory</button>
+        <button class="nav-item" data-page="documents"><span class="nav-icon">▧</span>Documents</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-note"><span class="storage-dot"></span><span><b>Local workspace</b><small>Data saved in this browser</small></span></div>
+        <div class="user-block"><div class="avatar">NE</div><span><b>Nexus Engitech</b><small>Operations team</small></span><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="crumb"><span>Workspace</span><b>/</b><strong id="crumb-current">Overview</strong></div><div class="top-actions"><span class="today" id="today"></span><button class="button button-dark button-small" data-action="new-order">＋ New purchase order</button></div></header>
+      <section id="page-dashboard" class="page active">
+        <div class="page-heading"><div><p class="eyebrow">OPERATIONS / OVERVIEW</p><h1>Good morning, team<span class="period">.</span></h1><p class="subtitle">Here is what is moving across your orders and stock.</p></div><button class="button button-outline" data-action="export">↓ Export records</button></div>
+        <div class="metric-row">
+          <article class="metric"><div class="metric-top"><span>Open purchase orders</span><span class="metric-icon">▤</span></div><div class="metric-bottom"><strong id="metric-open">0</strong><span class="metric-note">Orders in progress</span></div></article>
+          <article class="metric"><div class="metric-top"><span>Units available</span><span class="metric-icon">◈</span></div><div class="metric-bottom"><strong id="metric-stock">0</strong><span class="metric-note">Across active orders</span></div></article>
+          <article class="metric"><div class="metric-top"><span>Released this month</span><span class="metric-icon">↗</span></div><div class="metric-bottom"><strong id="metric-released">0</strong><span class="metric-note">Units dispatched</span></div></article>
+          <article class="metric"><div class="metric-top"><span>Documents</span><span class="metric-icon">▧</span></div><div class="metric-bottom"><strong id="metric-documents">0</strong><span class="metric-note">Slips and invoices</span></div></article>
+        </div>
+        <div class="content-grid">
+          <section class="surface orders-surface"><div class="section-head"><div><h2>Recent purchase orders</h2><p>Track order progress and remaining quantities</p></div><button class="text-link" data-page="orders">All purchase orders <span>→</span></button></div>
+            <div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ORDER DATE</th><th>QUANTITY</th><th>REMAINING</th><th>STATUS</th></tr></thead><tbody id="recent-orders"></tbody></table><div id="empty-dashboard" class="empty-state"><div class="empty-icon">▤</div><strong>No purchase orders yet</strong><p>Add your first order to start tracking stock and releases.</p><button class="button button-dark button-small" data-action="new-order">＋ Create purchase order</button></div></div>
+          </section>
+          <aside class="surface activity-surface"><div class="section-head"><div><h2>Recent activity</h2><p>Latest changes in your workspace</p></div><span class="activity-pulse"></span></div><div id="activity-list" class="activity-list"></div></aside>
+        </div>
+        <section class="workflow"><div class="workflow-copy"><span class="eyebrow">ORDER WORKFLOW</span><h2>Bulk stock. Clear balances.</h2><p>Record each partial release against its purchase order. Remaining quantities stay visible as stock moves.</p></div><div class="workflow-steps"><div class="workflow-step"><span>01</span><b>Purchase order</b><small>Record order details</small></div><i>→</i><div class="workflow-step"><span>02</span><b>Release stock</b><small>Track each dispatch</small></div><i>→</i><div class="workflow-step"><span>03</span><b>Generate documents</b><small>Print slips and invoices</small></div></div></section>
+      </section>
+
+      <section id="page-orders" class="page"><div class="page-heading"><div><p class="eyebrow">OPERATIONS / ORDERS</p><h1>Purchase orders<span class="period">.</span></h1><p class="subtitle">Manage order quantities and follow every release.</p></div><button class="button button-dark" data-action="new-order">＋ New purchase order</button></div><div class="toolbar"><label class="search"><span>⌕</span><input id="order-search" placeholder="Search PO, customer, item..." /></label><select id="order-filter" class="select"><option value="all">All statuses</option><option value="Open">Open</option><option value="Complete">Complete</option></select><span id="order-total" class="result-count"></span></div><section class="surface full-table"><div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEM / SPECIFICATION</th><th>ORDER DATE</th><th>QUANTITY</th><th>RELEASED</th><th>REMAINING</th><th>STATUS</th><th></th></tr></thead><tbody id="orders-table"></tbody></table><div id="empty-orders" class="empty-state"><div class="empty-icon">▤</div><strong>Nothing here yet</strong><p>Create a purchase order to see it in this list.</p><button class="button button-dark button-small" data-action="new-order">＋ Create purchase order</button></div></div></section></section>
+
+      <section id="page-inventory" class="page"><div class="page-heading"><div><p class="eyebrow">OPERATIONS / STOCK</p><h1>Inventory releases<span class="period">.</span></h1><p class="subtitle">Release stock in batches and keep a history against each order.</p></div></div><div class="inventory-summary"><div><span>Available to release</span><strong id="inventory-available">0 <small>units</small></strong></div><div><span>Released quantity</span><strong id="inventory-released">0 <small>units</small></strong></div><div><span>Active orders</span><strong id="inventory-active">0</strong></div></div><div class="toolbar"><label class="search"><span>⌕</span><input id="release-search" placeholder="Search order or customer..." /></label></div><section class="surface full-table"><div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER / ITEM</th><th>ORDERED</th><th>RELEASED</th><th>AVAILABLE</th><th>PROGRESS</th><th></th></tr></thead><tbody id="inventory-table"></tbody></table><div id="empty-inventory" class="empty-state"><div class="empty-icon">◈</div><strong>No stock to show</strong><p>Purchase orders with quantities will appear here.</p></div></div></section><section class="surface release-history"><div class="section-head"><div><h2>Release history</h2><p>A record of partial dispatches</p></div></div><div id="release-list"></div></section></section>
+
+      <section id="page-documents" class="page"><div class="page-heading"><div><p class="eyebrow">OPERATIONS / RECORDS</p><h1>Documents<span class="period">.</span></h1><p class="subtitle">Generated slips and invoices linked to your purchase orders.</p></div></div><div class="toolbar"><label class="search"><span>⌕</span><input id="doc-search" placeholder="Search documents..." /></label><select id="doc-filter" class="select"><option value="all">All types</option><option value="Release slip">Release slips</option><option value="Invoice">Invoices</option></select></div><section class="surface full-table"><div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>TYPE</th><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th></th></tr></thead><tbody id="documents-table"></tbody></table><div id="empty-documents" class="empty-state"><div class="empty-icon">▧</div><strong>No documents generated</strong><p>Release slips and invoices will be listed here.</p></div></div></section><div class="accounting-note"><span>ⓘ</span><p><b>Accounting stays in Miracle.</b> This workspace does not connect to Miracle. Enter any required accounting information there manually.</p></div></section>
+      <footer class="footer"><span>NEXUS ENGITECH <i>·</i> ORDER & INVENTORY MANAGEMENT</span><span>Data stored locally in this browser</span></footer>
+    </main>
+  </div>
+
+  <dialog id="order-dialog" class="dialog"><form id="order-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">PURCHASE ORDER</p><h2>Create a purchase order</h2><p>Enter the order details to add it to your workspace.</p></div><button type="button" class="icon-button" data-close aria-label="Close">×</button></div><div class="form-grid"><label class="field"><span>PO number <b>*</b></span><input name="po" required placeholder="e.g. NE-2026-001" /></label><label class="field"><span>Customer <b>*</b></span><input name="customer" required placeholder="Customer name" /></label><label class="field"><span>Item description <b>*</b></span><input name="item" required placeholder="Casting component" /></label><label class="field"><span>Specification</span><input name="spec" placeholder="Grade, drawing no. or details" /></label><label class="field"><span>Order date <b>*</b></span><input name="date" type="date" required /></label><label class="field"><span>Quantity (units) <b>*</b></span><input name="quantity" type="number" min="1" step="1" required placeholder="0" /></label></div><div class="dialog-foot"><span><b>*</b> Required fields</span><div><button type="button" class="button button-outline" data-close>Cancel</button><button class="button button-dark" type="submit">Save purchase order</button></div></div></form></dialog>
+
+  <dialog id="release-dialog" class="dialog"><form id="release-form" method="dialog"><input type="hidden" name="id"/><div class="dialog-head"><div><p class="eyebrow">INVENTORY RELEASE</p><h2>Release stock</h2><p id="release-subtitle"></p></div><button type="button" class="icon-button" data-close aria-label="Close">×</button></div><div class="release-available" id="release-available-note"></div><div class="form-grid"><label class="field"><span>Release date <b>*</b></span><input name="date" type="date" required /></label><label class="field"><span>Quantity to release <b>*</b></span><input name="quantity" type="number" min="1" required placeholder="0" /></label><label class="field field-wide"><span>Dispatch notes</span><input name="note" placeholder="Optional dispatch reference or notes" /></label></div><div class="dialog-foot"><span>Release slip will be generated</span><div><button type="button" class="button button-outline" data-close>Cancel</button><button class="button button-dark" type="submit">Record release</button></div></div></form></dialog>
+  <dialog id="detail-dialog" class="dialog detail-dialog"><div id="detail-content"></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
