@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move the order/release/document/activity workflow from browser persistence to authenticated, company-scoped D1 records; add sign-in gating and one-time migration of legacy local records.
+- Enforce order ownership and release quantity limits in the database and audit persisted business-record writes.
 - Rebrand the browser app and generated document previews as Atlas Modules Demo, with an A Softwisp Atlas Product text wordmark; remove the old Nexus SVG asset.
 - Add Worker-side indicative FX refresh, fallback provider, D1 snapshots, KV status/rate-limit cache, conversion/history APIs, and planning calculator UI. Official/manual exchange rates remain separate.
 - Add shared import-target field definitions and normalization/mapping helpers with tests; enforce file-size and row-count limits in the existing local purchase-order importer.

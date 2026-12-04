@@ -25,7 +25,7 @@
         <button class="nav-item" data-page="import"><span class="nav-icon">⇧</span>Import spreadsheet</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="storage-note"><span class="storage-dot"></span><span><b>Local workspace</b><small>Data saved in this browser</small></span></div>
+        <div class="storage-note"><span class="storage-dot"></span><span><b>Company database</b><small>Records saved to D1</small></span></div>
         <div class="user-block"><div class="avatar">AT</div><span><b>Atlas Modules Demo</b><small>Softwisp Atlas product</small></span><span class="more">···</span></div>
       </div>
     </aside>
@@ -56,7 +56,7 @@
       <section id="page-documents" class="page"><div class="page-heading"><div><p class="eyebrow">OPERATIONS / RECORDS</p><h1>Documents<span class="period">.</span></h1><p class="subtitle">Your invoices and packing slips, ready to open and print.</p></div></div><div class="toolbar"><label class="search"><span>⌕</span><input id="doc-search" placeholder="Search documents..." /></label><select id="doc-filter" class="select"><option value="all">All types</option><option value="Packing list">Packing lists</option><option value="Invoice">Invoices</option></select></div><section class="surface full-table"><div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>TYPE</th><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th></th></tr></thead><tbody id="documents-table"></tbody></table><div id="empty-documents" class="empty-state"><div class="empty-icon">▧</div><strong>No documents generated</strong><p>Create an invoice or packing slip from an order.</p></div></div></section></section>
 
       <section id="page-import" class="page"><div class="page-heading"><div><p class="eyebrow">GET STARTED</p><h1>Import a spreadsheet<span class="period">.</span></h1><p class="subtitle">Bring in order rows from Excel or CSV instead of entering them one by one.</p></div></div><section class="surface import-panel"><div class="import-step"><span class="step-number">1</span><div><h2>Choose your file</h2><p>Use an Excel .xlsx/.xls file or a CSV. Each row should describe one item in an order.</p><label class="button button-dark file-button" for="import-file">Choose Excel or CSV</label><input id="import-file" type="file" accept=".xlsx,.xls,.csv" hidden><span id="import-file-name" class="file-name">No file selected</span></div></div><div id="import-mapping" hidden><div class="import-step"><span class="step-number">2</span><div class="mapping-content"><h2>Match the columns</h2><p>Choose which spreadsheet column supplies each order field.</p><div id="mapping-fields" class="mapping-grid"></div><label class="check-field"><input id="import-header" type="checkbox" checked> The first row contains column names</label></div></div><div class="import-actions"><span id="import-summary">Choose a file to preview its rows.</span><button id="import-submit" class="button button-dark" disabled>Import orders</button></div></div><div id="import-preview" class="import-preview" hidden></div></section></section>
-      <footer class="footer"><span>ATLAS MODULES DEMO <i>·</i> A SOFTWISP ATLAS PRODUCT</span><span>Prototype data stays in this browser</span></footer>
+      <footer class="footer"><span>ATLAS MODULES DEMO <i>·</i> A SOFTWISP ATLAS PRODUCT</span><span>Business records stored in the company database</span></footer>
     </main>
   </div>
 
@@ -121,6 +121,8 @@
   </div><div class="dialog-foot"><span>Based on your sample packing list</span><div><button type="button" class="button button-outline" data-close>Cancel</button><button class="button button-dark" type="submit">Save and preview packing list</button></div></div></form></dialog>
   <dialog id="detail-dialog" class="dialog detail-dialog"><div id="detail-content"></div></dialog>
   <div id="toast" class="toast" role="status"></div>
+  <dialog id="login-dialog" class="dialog login-dialog"><form id="login-form"><div class="dialog-head"><div><p class="eyebrow">ATLAS MODULES DEMO</p><h2>Sign in to your workspace</h2><p>Your business records load from the company database. This app does not save business data in browser storage.</p></div></div><label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label><p id="login-message" class="subtitle" role="status"></p><div class="dialog-foot"><span>Ask your administrator for an account.</span><button class="button button-dark" type="submit">Sign in</button></div></form></dialog>
   <script src="app.js"></script>
+
 </body>
 </html>

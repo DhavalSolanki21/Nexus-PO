@@ -2,9 +2,9 @@
 
 Atlas Modules Demo is the browser workflow prototype, being extended in production phases from the attached specification. The existing HTML/CSS/JavaScript interface remains available as a static Cloudflare asset. Server-side business logic is being added in TypeScript on Cloudflare Workers with D1 and R2.
 
-## Run the browser prototype
+## Run the app against D1
 
-Open `index.html` in a modern browser. Existing records stay in that browser's local storage under `nexus-operations-v1`; export a JSON backup before clearing browser data.
+Serve the app through the Cloudflare Worker. Directly opening `index.html` will show the sign-in/service message because business records are not saved in browser storage. Orders, releases, documents, and activity load from the authenticated, company-scoped D1 API. If a browser has records from the older local-only version, the first successful sign-in transfers them to D1 and removes the legacy local-storage key after the transfer succeeds.
 
 ## Local Cloudflare development
 
@@ -31,6 +31,7 @@ Create databases and buckets with Wrangler, then store `BOOTSTRAP_ADMIN_SECRET` 
 ## Database notes
 
 - `migrations/` contains forward-only D1 SQL migrations; each business table must be company-scoped and prepared statements must be used in repositories.
+- `workspace_records` stores the current order, release, document, and activity workflow as company-scoped JSON records with indexed identity/parent/quantity columns. The Worker enforces parent-order and remaining-quantity constraints.
 - Money columns are integer minor units with a currency code; rates and measured decimals are stored as decimal text.
 - The initial schema adds company, user/session, role-permission, append-only audit, number-series, and exchange-rate foundations. It seeds the default demo tenant plus the prioritized currency set.
 - The generated currency seed is based on Node's ICU currency catalog, with the specification's top 12 ordering and decimal-place overrides. Review it when upgrading Node/ICU because that catalog can change.
@@ -40,8 +41,8 @@ Create databases and buckets with Wrangler, then store `BOOTSTRAP_ADMIN_SECRET` 
 
 The Worker refreshes indicative USD reference rates hourly, tries Frankfurter first and the open.er-api.com endpoint as fallback, and stores the provider snapshots separately from official/manual `exchange_rates`. The authenticated refresh endpoint is rate limited; read-only latest, status, history, and conversion endpoints are available to the planning calculator. Create a KV namespace and replace all `FX_CACHE` placeholder IDs in `wrangler.jsonc` before deploying. Provider rates are indicative; invoices, customs documents, and accounting entries must continue using their explicitly selected official/manual rate.
 
-The spreadsheet screen currently imports purchase order rows into the browser's local workspace and enforces the 10 MB / 10,000 data-row limits. The new shared field registry and normalization helpers cover the planned import schemas, but server-side staged batches, aliases/profiles, commit/undo, and the other seven target repositories are not implemented yet.
+The spreadsheet screen imports purchase order rows into company-scoped D1 records and enforces the 10 MB / 10,000 data-row limits. The shared field registry and normalization helpers cover the planned import schemas, but server-side staged batches, aliases/profiles, commit/undo, and the other seven target repositories are not implemented yet.
 
 ## Current delivery status
 
-The current implementation covers a local P0 foundation slice plus the indicative FX service and initial import field registry/normalizers. Cloudflare staging/production resource IDs and FX KV namespaces, restore drills, login/settings UI, server-backed business modules, and the complete import pipeline are not complete. The browser-only app remains the user-facing workflow for orders and imports; it is not production-ready for business operations.
+The current implementation covers a local P0 foundation slice, a D1-backed order/release/document workflow, the indicative FX service, and initial import field registry/normalizers. Cloudflare staging/production resource IDs and FX KV namespaces, restore drills, full module coverage, and the complete import pipeline are not complete. It is not production-ready for business operations.

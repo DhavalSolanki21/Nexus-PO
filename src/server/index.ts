@@ -163,6 +163,80 @@ async function auditLogRoute(request: Request, env: Env, user: NonNullable<Await
   return json({ rows, next_before: hasMore && last ? `${last.at}~${last.id}` : null });
 }
 
+async function workspaceRoute(request: Request, env: Env, auth: NonNullable<Awaited<ReturnType<typeof authenticate>>>): Promise<Response> {
+  const { user } = auth;
+  if (request.method === "GET") {
+    if (!(await authorize(env, user, "workspace", "read"))) return json({ error: "Forbidden" }, 403);
+    const result = await env.DB.prepare(
+      "SELECT id,record_type,parent_id,payload_json,created_at FROM workspace_records WHERE company_id=? ORDER BY created_at DESC LIMIT 20000",
+    ).bind(user.company_id).all<{ id: string; record_type: string; parent_id: string | null; payload_json: string; created_at: string }>();
+    const workspace = { orders: [] as unknown[], releases: [] as unknown[], documents: [] as unknown[], activity: [] as unknown[] };
+    for (const row of result.results) {
+      let payload: unknown;
+      try { payload = JSON.parse(row.payload_json); } catch { continue; }
+      if (row.record_type === "order") workspace.orders.push(payload);
+      else if (row.record_type === "release") workspace.releases.push(payload);
+      else if (row.record_type === "document") workspace.documents.push(payload);
+      else if (row.record_type === "activity") workspace.activity.push(payload);
+    }
+    return json({ workspace, count: result.results.length });
+  }
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!(await authorize(env, user, "workspace", "create"))) return json({ error: "Forbidden" }, 403);
+  let body: unknown;
+  try {
+    const raw = await request.text();
+    if (raw.length > 2_000_000) return json({ error: "Request body is too large" }, 413);
+    body = JSON.parse(raw);
+  } catch { return json({ error: "Invalid JSON body" }, 400); }
+  if (!body || typeof body !== "object" || !Array.isArray((body as { records?: unknown }).records)) return json({ error: "Provide records" }, 400);
+  const records = (body as { records: unknown[] }).records;
+  if (!records.length || records.length > 50) return json({ error: "Save 1 to 50 records per request" }, 400);
+  const now = new Date().toISOString();
+  const statements: D1PreparedStatement[] = [];
+  for (const value of records) {
+    if (!value || typeof value !== "object") return json({ error: "Invalid record" }, 400);
+    const item = value as { id?: unknown; type?: unknown; payload?: unknown };
+    if (typeof item.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(item.id) || !["order", "release", "document", "activity"].includes(String(item.type)) || !item.payload || typeof item.payload !== "object" || Array.isArray(item.payload)) return json({ error: "Invalid record shape" }, 400);
+    const type = item.type as "order" | "release" | "document" | "activity";
+    const payload = item.payload as Record<string, unknown>;
+    const canWriteType = user.role === "admin" || user.role === "manager" || type === "activity" ||
+      (user.role === "sales" && (type === "order" || type === "document")) ||
+      (user.role === "dispatch" && (type === "release" || type === "document")) ||
+      (user.role === "accounts" && type === "document");
+    if (!canWriteType) return json({ error: "Your role cannot create this record type" }, 403);
+    if (type === "document" && ((user.role === "dispatch" && payload.type !== "Packing list") || (user.role === "accounts" && payload.type !== "Invoice"))) return json({ error: "Your role cannot create this document type" }, 403);
+    if (payload.id !== item.id) return json({ error: "Record ID mismatch" }, 400);
+    if (type === "order" && (typeof payload.po !== "string" || !payload.po.trim() || typeof payload.customer !== "string" || !payload.customer.trim() || typeof payload.item !== "string" || !payload.item.trim() || typeof payload.quantity !== "number" || !Number.isSafeInteger(payload.quantity) || payload.quantity <= 0 || typeof payload.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(payload.date))) return json({ error: "Purchase order is incomplete or invalid" }, 422);
+    if (type === "release" && (typeof payload.orderId !== "string" || typeof payload.quantity !== "number" || !Number.isSafeInteger(payload.quantity) || payload.quantity <= 0 || typeof payload.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(payload.date))) return json({ error: "Release is incomplete or invalid" }, 422);
+    if (type === "document" && (typeof payload.orderId !== "string" || typeof payload.number !== "string" || !payload.number.trim() || !["Invoice", "Packing list"].includes(String(payload.type)))) return json({ error: "Document is incomplete or invalid" }, 422);
+    if (type === "activity" && (typeof payload.text !== "string" || payload.text.length > 500)) return json({ error: "Activity entry is invalid" }, 422);
+    const payloadJson = JSON.stringify(payload);
+    if (payloadJson.length > 100_000) return json({ error: "Record is too large" }, 413);
+    const parentId = type === "release" || type === "document" ? String(payload.orderId) : null;
+    const quantity = type === "order" || type === "release" ? Number(payload.quantity) : null;
+    const recordKey = type === "order" ? String(payload.po).trim().toLocaleUpperCase("en-US") : type === "document" ? `${String(payload.type)}:${String(payload.number).trim().toLocaleUpperCase("en-US")}` : null;
+    statements.push(env.DB.prepare("INSERT INTO workspace_records(id,company_id,record_type,parent_id,record_key,quantity,payload_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING")
+      .bind(item.id, user.company_id, type, parentId, recordKey, quantity, payloadJson, now, now));
+    if (type !== "activity") statements.push(env.DB.prepare("INSERT INTO audit_log(id,company_id,entity_type,entity_id,action,changes_json,user_id,ip,request_id,source) SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()>0")
+      .bind(uuid7(), user.company_id, type, item.id, "created", "[]", user.id, request.headers.get("cf-connecting-ip"), request.headers.get("cf-ray") ?? uuid7(), "workspace"));
+  }
+  try {
+    await env.DB.batch(statements);
+    const savedRows = await env.DB.prepare(`SELECT id,payload_json FROM workspace_records WHERE company_id=? AND id IN (${records.map(() => "?").join(",")})`)
+      .bind(user.company_id, ...records.map((row) => (row as { id: string }).id)).all<{ id: string; payload_json: string }>();
+    const byId = new Map(savedRows.results.map((row) => [row.id, row.payload_json]));
+    if (records.some((row) => byId.get((row as { id: string }).id) !== JSON.stringify((row as { payload: unknown }).payload))) return json({ error: "A record ID already exists with different data" }, 409);
+  }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "Workspace save failed";
+    const status = message.includes("UNIQUE") || message.includes("workspace_release_exceeds_order") ? 409 : 422;
+    const detail = message.includes("workspace_release_exceeds_order") ? "Release quantity exceeds the remaining order quantity" : message.includes("workspace_parent_order_required") ? "The linked order was not found in this company" : message.includes("UNIQUE") ? "The record ID or document/order number already exists" : "Record could not be saved";
+    return json({ error: detail }, status);
+  }
+  return json({ saved: records.length }, 201);
+}
+
 async function route(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/v1/auth/bootstrap-admin" && request.method === "POST") return bootstrapAdmin(request, env);
@@ -180,6 +254,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/api/v1/convert" && publicFxRead) return fxRoute(request, env, "nexus-engitech", "viewer");
     if (url.pathname === "/api/v1/settings/backups" && auth) return backupRoute(request, env, auth);
     if (url.pathname === "/api/v1/audit-log" && auth) return auditLogRoute(request, env, auth);
+    if (url.pathname === "/api/v1/workspace" && auth) return workspaceRoute(request, env, auth);
     if (url.pathname === "/api/health") {
       try {
         await env.DB.prepare("SELECT 1 AS ok").first();
