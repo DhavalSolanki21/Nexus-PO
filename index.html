@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#282765" />
-  <title>Nexus Operations</title>
+  <title>Atlas Modules Demo — A Softwisp Atlas Product</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <body>
   <div class="shell">
     <aside class="sidebar">
-      <a class="brand" href="#dashboard" aria-label="Nexus Engitech home"><img src="assets/nexus-engitech.svg" alt="Nexus Engitech" /></a>
+      <a class="brand" href="#dashboard" aria-label="Atlas Modules Demo — A Softwisp Atlas product"><span class="brand-wordmark"><b>ATLAS MODULES</b><small>A SOFTWISP ATLAS PRODUCT</small><em>DEMO</em></span></a>
       <div class="nav-label">WORKSPACE</div>
       <nav id="nav">
         <button class="nav-item active" data-page="dashboard"><span class="nav-icon">◫</span>Overview</button>
@@ -26,7 +26,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="storage-note"><span class="storage-dot"></span><span><b>Local workspace</b><small>Data saved in this browser</small></span></div>
-        <div class="user-block"><div class="avatar">NE</div><span><b>Nexus Engitech</b><small>Operations team</small></span><span class="more">···</span></div>
+        <div class="user-block"><div class="avatar">AT</div><span><b>Atlas Modules Demo</b><small>Softwisp Atlas product</small></span><span class="more">···</span></div>
       </div>
     </aside>
 
@@ -56,7 +56,7 @@
       <section id="page-documents" class="page"><div class="page-heading"><div><p class="eyebrow">OPERATIONS / RECORDS</p><h1>Documents<span class="period">.</span></h1><p class="subtitle">Your invoices and packing slips, ready to open and print.</p></div></div><div class="toolbar"><label class="search"><span>⌕</span><input id="doc-search" placeholder="Search documents..." /></label><select id="doc-filter" class="select"><option value="all">All types</option><option value="Packing list">Packing lists</option><option value="Invoice">Invoices</option></select></div><section class="surface full-table"><div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>TYPE</th><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th></th></tr></thead><tbody id="documents-table"></tbody></table><div id="empty-documents" class="empty-state"><div class="empty-icon">▧</div><strong>No documents generated</strong><p>Create an invoice or packing slip from an order.</p></div></div></section></section>
 
       <section id="page-import" class="page"><div class="page-heading"><div><p class="eyebrow">GET STARTED</p><h1>Import a spreadsheet<span class="period">.</span></h1><p class="subtitle">Bring in order rows from Excel or CSV instead of entering them one by one.</p></div></div><section class="surface import-panel"><div class="import-step"><span class="step-number">1</span><div><h2>Choose your file</h2><p>Use an Excel .xlsx/.xls file or a CSV. Each row should describe one item in an order.</p><label class="button button-dark file-button" for="import-file">Choose Excel or CSV</label><input id="import-file" type="file" accept=".xlsx,.xls,.csv" hidden><span id="import-file-name" class="file-name">No file selected</span></div></div><div id="import-mapping" hidden><div class="import-step"><span class="step-number">2</span><div class="mapping-content"><h2>Match the columns</h2><p>Choose which spreadsheet column supplies each order field.</p><div id="mapping-fields" class="mapping-grid"></div><label class="check-field"><input id="import-header" type="checkbox" checked> The first row contains column names</label></div></div><div class="import-actions"><span id="import-summary">Choose a file to preview its rows.</span><button id="import-submit" class="button button-dark" disabled>Import orders</button></div></div><div id="import-preview" class="import-preview" hidden></div></section></section>
-      <footer class="footer"><span>NEXUS ENGITECH <i>·</i> ORDER & INVENTORY MANAGEMENT</span><span>Prototype data stays in this browser</span></footer>
+      <footer class="footer"><span>ATLAS MODULES DEMO <i>·</i> A SOFTWISP ATLAS PRODUCT</span><span>Prototype data stays in this browser</span></footer>
     </main>
   </div>
 

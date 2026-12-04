@@ -1,6 +1,6 @@
-# Nexus Operations
+# Atlas Modules Demo
 
-Nexus Operations is the browser workflow prototype for Nexus Engitech, being extended in production phases from the attached specification. The existing HTML/CSS/JavaScript interface remains available as a static Cloudflare asset. Server-side business logic is being added in TypeScript on Cloudflare Workers with D1 and R2.
+Atlas Modules Demo is the browser workflow prototype, being extended in production phases from the attached specification. The existing HTML/CSS/JavaScript interface remains available as a static Cloudflare asset. Server-side business logic is being added in TypeScript on Cloudflare Workers with D1 and R2.
 
 ## Run the browser prototype
 
@@ -32,7 +32,7 @@ Create databases and buckets with Wrangler, then store `BOOTSTRAP_ADMIN_SECRET` 
 
 - `migrations/` contains forward-only D1 SQL migrations; each business table must be company-scoped and prepared statements must be used in repositories.
 - Money columns are integer minor units with a currency code; rates and measured decimals are stored as decimal text.
-- The initial schema adds company, user/session, role-permission, append-only audit, number-series, and exchange-rate foundations. It seeds a default Nexus Engitech tenant plus the prioritized currency set.
+- The initial schema adds company, user/session, role-permission, append-only audit, number-series, and exchange-rate foundations. It seeds the default demo tenant plus the prioritized currency set.
 - The generated currency seed is based on Node's ICU currency catalog, with the specification's top 12 ordering and decimal-place overrides. Review it when upgrading Node/ICU because that catalog can change.
 - `DECISIONS.md` records implementation assumptions. `CHANGELOG.md` tracks unreleased work.
 
