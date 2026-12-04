@@ -56,7 +56,7 @@
         { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-prod" }
       ],
       "kv_namespaces": [
-        { "binding": "FX_CACHE", "id": "<SET_PRODUCTION_FX_CACHE_NAMESPACE_ID>" }
+        { "binding": "FX_CACHE", "id": "fd217f9069c241618de7f42b0aa3278e" }
       ],
       "triggers": { "crons": ["0 * * * *", "30 20 * * *"] }
     }
