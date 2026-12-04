@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Worker-side indicative FX refresh, fallback provider, D1 snapshots, KV status/rate-limit cache, conversion/history APIs, and planning calculator UI. Official/manual exchange rates remain separate.
+- Add shared import-target field definitions and normalization/mapping helpers with tests; enforce file-size and row-count limits in the existing local purchase-order importer.
+- Replace demo document labels and clarify that records remain in the local browser prototype.
 - Add Cloudflare Worker/D1/R2 deployment foundation and `/api/health` endpoint.
 - Add initial tenant, authentication/session, role permission, audit, number series, and exchange-rate schema.
 - Seed the specification's prioritized and special-decimal currency codes.

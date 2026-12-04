@@ -2,11 +2,13 @@ import { authenticate, authorize, bootstrapAdmin, login, logout } from "./auth";
 import { companySettingsSchema, exchangeRateSchema } from "../../shared/schemas/auth";
 import { uuid7 } from "./auth";
 import { createBackup, downloadLatestBackup, recordBackupAudit } from "./backup";
+import { fxRoute, refreshFx } from "./fx";
 
 export interface Env {
   DB: D1Database;
   FILES: R2Bucket;
   BACKUPS: R2Bucket;
+  FX_CACHE: KVNamespace;
   ASSETS: Fetcher;
   BOOTSTRAP_ADMIN_SECRET?: string;
 }
@@ -166,13 +168,16 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/api/v1/auth/bootstrap-admin" && request.method === "POST") return bootstrapAdmin(request, env);
     if (url.pathname === "/api/v1/auth/login" && request.method === "POST") return login(request, env);
     const auth = await authenticate(request, env);
-    if (url.pathname.startsWith("/api/v1/") && !auth && !["/api/v1/currencies"].includes(url.pathname)) return json({ error: "Authentication required" }, 401);
+    const publicFxRead = ["/api/v1/fx/latest", "/api/v1/fx/status", "/api/v1/fx/history", "/api/v1/convert"].includes(url.pathname) && request.method === "GET";
+    if (url.pathname.startsWith("/api/v1/") && !auth && !["/api/v1/currencies"].includes(url.pathname) && !publicFxRead) return json({ error: "Authentication required" }, 401);
     if (url.pathname === "/api/v1/auth/me" && request.method === "GET" && auth) return json({ user: auth.user });
     if (url.pathname === "/api/v1/auth/logout" && request.method === "POST" && auth) return logout(request, env, auth);
     if (url.pathname === "/api/v1/settings/company" && auth && ["GET", "PATCH"].includes(request.method)) {
       return settingsRoute(request, env, auth, request.method as "GET" | "PATCH");
     }
     if (url.pathname === "/api/v1/exchange-rates" && auth) return exchangeRateRoute(request, env, auth);
+    if (url.pathname.startsWith("/api/v1/fx/") && (auth || publicFxRead)) return fxRoute(request, env, auth?.user.company_id ?? "nexus-engitech", auth?.user.role ?? "viewer");
+    if (url.pathname === "/api/v1/convert" && publicFxRead) return fxRoute(request, env, "nexus-engitech", "viewer");
     if (url.pathname === "/api/v1/settings/backups" && auth) return backupRoute(request, env, auth);
     if (url.pathname === "/api/v1/audit-log" && auth) return auditLogRoute(request, env, auth);
     if (url.pathname === "/api/health") {
@@ -203,7 +208,7 @@ function secure(response: Response, request: Request): Response {
   headers.set("x-frame-options", "DENY");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
-  headers.set("content-security-policy", "default-src 'self'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  headers.set("content-security-policy", "default-src 'self'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
   if (new URL(request.url).protocol === "https:") headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
@@ -216,8 +221,9 @@ export default {
       return secure(json({ error: "Internal server error" }, 500), request);
     }
   },
-  async scheduled(_controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {
     context.waitUntil((async () => {
+      if (controller.cron === "0 * * * *") { await refreshFx(env); return; }
       await env.DB.prepare("DELETE FROM auth_rate_limits WHERE window_started_at < ?").bind(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()).run();
       const key = await createBackup(env, "daily");
       await recordBackupAudit(env, key);

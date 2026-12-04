@@ -36,6 +36,12 @@ Create databases and buckets with Wrangler, then store `BOOTSTRAP_ADMIN_SECRET` 
 - The generated currency seed is based on Node's ICU currency catalog, with the specification's top 12 ordering and decimal-place overrides. Review it when upgrading Node/ICU because that catalog can change.
 - `DECISIONS.md` records implementation assumptions. `CHANGELOG.md` tracks unreleased work.
 
+## Indicative currency calculator
+
+The Worker refreshes indicative USD reference rates hourly, tries Frankfurter first and the open.er-api.com endpoint as fallback, and stores the provider snapshots separately from official/manual `exchange_rates`. The authenticated refresh endpoint is rate limited; read-only latest, status, history, and conversion endpoints are available to the planning calculator. Create a KV namespace and replace all `FX_CACHE` placeholder IDs in `wrangler.jsonc` before deploying. Provider rates are indicative; invoices, customs documents, and accounting entries must continue using their explicitly selected official/manual rate.
+
+The spreadsheet screen currently imports purchase order rows into the browser's local workspace and enforces the 10 MB / 10,000 data-row limits. The new shared field registry and normalization helpers cover the planned import schemas, but server-side staged batches, aliases/profiles, commit/undo, and the other seven target repositories are not implemented yet.
+
 ## Current delivery status
 
-The current implementation covers a local P0 foundation slice: Worker entry point and D1 health check, D1/R2 environment bindings, initial migrations, PBKDF2 login and idle sessions, lockout, permission checks, audited company settings with optimistic version checks, default FY 2026-27 number series, currency and exchange-rate APIs, streamed R2 backups, and CI/unit test scaffolding. Cloudflare staging/production resource IDs and restore drills, login/settings UI, broader P0 acceptance coverage, and the remaining production phases are not complete. The browser-only app remains the user-facing workflow until later phases move business records to server-backed modules.
+The current implementation covers a local P0 foundation slice plus the indicative FX service and initial import field registry/normalizers. Cloudflare staging/production resource IDs and FX KV namespaces, restore drills, login/settings UI, server-backed business modules, and the complete import pipeline are not complete. The browser-only app remains the user-facing workflow for orders and imports; it is not production-ready for business operations.
