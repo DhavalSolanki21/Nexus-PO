@@ -49,7 +49,7 @@
     "production": {
       "name": "nexus-po",
       "d1_databases": [
-        { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "<SET_PRODUCTION_D1_DATABASE_ID>", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "a143a040-08a2-48c2-8eff-becb2d2365dd", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [
         { "binding": "FILES", "bucket_name": "nexus-ops-files-prod" },
