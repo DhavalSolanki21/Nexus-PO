@@ -64,6 +64,7 @@ export async function refreshFx(env: Env): Promise<{ ok: boolean; provider?: str
 }
 
 export async function fxRoute(request: Request, env: Env, companyId: string, role: string): Promise<Response> {
+  try {
   const url = new URL(request.url), path = url.pathname, method = request.method;
   const cfg = await settings(env, companyId);
   if (path === "/api/v1/fx/refresh") {
@@ -102,7 +103,7 @@ export async function fxRoute(request: Request, env: Env, companyId: string, rol
     if (path.endsWith("/convert")) {
       const amount = url.searchParams.get("amount") ?? "", from = (url.searchParams.get("from") ?? "").toUpperCase(), to = (url.searchParams.get("to") ?? "").toUpperCase();
       const spread = url.searchParams.get("spread") ?? cfg.default_spread_percent;
-      if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || !/^d{1,15}(?:.d{1,8})?$/.test(amount)) return Response.json({ error: "Invalid amount or currencies" }, { status: 400 });
+      if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || !/^\d{1,15}(?:\.\d{1,8})?$/.test(amount)) return Response.json({ error: "Invalid amount or currencies" }, { status: 400 });
       const rate = crossRate("USD", from, to, rates); const result = rate && conversionResult(amount, rate, to, spread);
       if (!result) return Response.json({ error: "Currency rate unavailable or spread invalid" }, { status: 422 });
       return Response.json({ ...common, amount, from, to, rate, result_minor: result.resultMinor.toString(), buy_minor: result.buyMinor.toString(), sell_minor: result.sellMinor.toString(), decimals: result.decimals, spread_percent: spread });
@@ -113,4 +114,8 @@ export async function fxRoute(request: Request, env: Env, companyId: string, rol
     return Response.json({ ...common, base, rates: converted });
   }
   return Response.json({ error: "Not found" }, { status: 404 });
+  } catch (error) {
+    console.error(JSON.stringify({ event: "fx_request_failed", error: error instanceof Error ? error.name : "UnknownError" }));
+    return Response.json({ error: "Indicative rates are unavailable. Apply the D1 migrations and refresh rates before converting." }, { status: 503 });
+  }
 }

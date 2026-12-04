@@ -1,0 +1,1 @@
+const introScreen=document.querySelector("#demo-intro");document.querySelector("#demo-intro-enter")?.addEventListener("click",()=>{introScreen?.classList.add("is-hidden");window.setTimeout(()=>{if(introScreen)introScreen.hidden=true},450)});

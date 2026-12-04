@@ -1,10 +1,10 @@
 # Atlas Modules Demo
 
-Atlas Modules Demo is the browser workflow prototype, being extended in production phases from the attached specification. The existing HTML/CSS/JavaScript interface remains available as a static Cloudflare asset. Server-side business logic is being added in TypeScript on Cloudflare Workers with D1 and R2.
+Atlas Modules is a demo workspace for Nexus Engitech, presented as an A Softwisp Atlas Product. The HTML/CSS/JavaScript interface is served as Cloudflare static assets; server-side business data is stored in D1. R2 is not configured for this demo.
 
 ## Run the app against D1
 
-Serve the app through the Cloudflare Worker. Directly opening `index.html` will show the sign-in/service message because business records are not saved in browser storage. Orders, releases, documents, and activity load from the authenticated, company-scoped D1 API. If a browser has records from the older local-only version, the first successful sign-in transfers them to D1 and removes the legacy local-storage key after the transfer succeeds.
+Serve the app through the Cloudflare Worker. Production is temporarily in public demo mode: visitors can read and change the Nexus Engitech demo workspace without signing in. Do not use this mode with private or live business data. Local and staging continue to require sign-in. Business records are stored in company-scoped D1, not browser storage; legacy browser records migrate when an authenticated user first opens local or staging.
 
 ## Local Cloudflare development
 
@@ -24,7 +24,7 @@ For local administrator setup, copy `.dev.vars.example` to `.dev.vars`, replace 
 
 ## Cloudflare environments
 
-The Wrangler Worker is named `nexus-po`, matching the existing Workers Builds target. Production and staging resources are configured in explicit `production` and `staging` environments; local development uses `--env local --local`. The top-level config is guarded by unusable IDs so a deploy without `--env` cannot select production or local resources. Production and staging D1/KV IDs remain placeholders until created in Cloudflare, and R2 buckets must exist before deploy. Follow [Cloudflare deployment setup](CLOUDFLARE_DEPLOYMENT.md) to create resources, configure Workers Builds, apply migrations, and deploy.
+The Wrangler Worker is named `nexus-po`, matching the existing Workers Builds target. Production and staging resources are configured in explicit `production` and `staging` environments; local development uses `--env local --local`. The top-level config is guarded by unusable IDs so a deploy without `--env` cannot select production or local resources. Production and staging D1/KV IDs must be configured in Cloudflare. No R2 buckets are required for the demo. Follow [Cloudflare deployment setup](CLOUDFLARE_DEPLOYMENT.md) to configure Workers Builds and apply migrations.
 
 Workers Builds settings live in Cloudflare, so set its Deploy command to `npx wrangler deploy --env production`; do not leave the implicit top-level `npx wrangler deploy` command. `npm run deploy:production` uses the same explicit command. Use `npm run deploy:staging` to deploy the isolated staging Worker. The GitHub Actions workflow performs environment-specific dry runs but does not deploy. Never commit API tokens or runtime secrets. R2 is not configured in the demo environments to avoid usage charges. Scheduled and manual backups are disabled; `/api/v1/settings/backups` returns HTTP 503 until R2 funding and bindings are restored. The staging nightly cron only prunes old D1 auth-rate-limit records.
 

@@ -185,6 +185,7 @@ export async function authenticate(request: Request, env: Env): Promise<AuthCont
 }
 
 export async function authorize(env: Env, user: AuthUser, module: string, action: string): Promise<boolean> {
+  if (env.DEMO_MODE === "true") return true;
   const permission = await env.DB.prepare(
     "SELECT 1 AS allowed FROM role_permissions WHERE role=? AND allowed=1 AND ((module='*' AND action='*') OR (module=? AND action=?) OR (module='*' AND action=?)) LIMIT 1",
   ).bind(user.role, module, action, action).first();

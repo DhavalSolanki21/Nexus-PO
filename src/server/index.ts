@@ -2,13 +2,21 @@ import { authenticate, authorize, bootstrapAdmin, login, logout } from "./auth";
 import { companySettingsSchema, exchangeRateSchema } from "../../shared/schemas/auth";
 import { uuid7 } from "./auth";
 import { fxRoute, refreshFx } from "./fx";
+import type { AuthContext } from "./auth";
 
 export interface Env {
   DB: D1Database;
   FX_CACHE: KVNamespace;
   ASSETS: Fetcher;
   BOOTSTRAP_ADMIN_SECRET?: string;
+  DEMO_MODE?: string;
 }
+
+const demoAuth: AuthContext = {
+  user: { id: "demo-visitor", company_id: "nexus-engitech", name: "Demo Visitor", email: "demo@atlas.local", role: "admin" },
+  sessionId: "demo-session",
+};
+const actorId = (env: Env, userId: string): string | null => env.DEMO_MODE === "true" ? null : userId;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -59,9 +67,9 @@ async function settingsRoute(request: Request, env: Env, user: NonNullable<Await
   const batch = [
     env.DB.prepare(updateSql).bind(...valuesForUpdate, new Date().toISOString(), user.user.company_id, version),
     env.DB.prepare("INSERT INTO audit_log(id,company_id,entity_type,entity_id,action,changes_json,user_id,ip,request_id,source) SELECT ?,?,'company',?,'settings_updated',?,?,?,?,'settings' WHERE changes()>0")
-      .bind(auditId, user.user.company_id, user.user.company_id, JSON.stringify(changes), user.user.id, meta.ip, meta.requestId),
+      .bind(auditId, user.user.company_id, user.user.company_id, JSON.stringify(changes), actorId(env, user.user.id), meta.ip, meta.requestId),
     ...changes.map((change) => env.DB.prepare("INSERT INTO company_settings_history(id,company_id,setting_key,value_json,effective_at,changed_by) SELECT ?,?,?,?,?,? WHERE changes()>0")
-      .bind(uuid7(), user.user.company_id, change.field, JSON.stringify(change.to), new Date().toISOString(), user.user.id)),
+      .bind(uuid7(), user.user.company_id, change.field, JSON.stringify(change.to), new Date().toISOString(), actorId(env, user.user.id))),
   ];
   const results = await env.DB.batch(batch);
   if (!results[0]?.meta.changes) return json({ error: "Settings changed. Reload and try again." }, 409);
@@ -103,9 +111,9 @@ async function exchangeRateRoute(request: Request, env: Env, user: NonNullable<A
   try {
     await env.DB.batch([
       env.DB.prepare("INSERT INTO exchange_rates(id,company_id,currency,rate_date,rate_to_inr,rate_type,source,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
-        .bind(id, user.user.company_id, parsed.data.currency, parsed.data.rate_date, parsed.data.rate_to_inr, parsed.data.rate_type, parsed.data.source ?? null, user.user.id, now),
+        .bind(id, user.user.company_id, parsed.data.currency, parsed.data.rate_date, parsed.data.rate_to_inr, parsed.data.rate_type, parsed.data.source ?? null, actorId(env, user.user.id), now),
       env.DB.prepare("INSERT INTO audit_log(id,company_id,entity_type,entity_id,action,changes_json,user_id,ip,request_id,source) VALUES(?,?,?,?,?,?,?,?,?,?)")
-        .bind(uuid7(), user.user.company_id, "exchange_rate", id, "created", JSON.stringify(Object.entries(parsed.data).map(([field, to]) => ({ field, from: null, to }))), user.user.id, meta.ip, meta.requestId, "api"),
+        .bind(uuid7(), user.user.company_id, "exchange_rate", id, "created", JSON.stringify(Object.entries(parsed.data).map(([field, to]) => ({ field, from: null, to }))), actorId(env, user.user.id), meta.ip, meta.requestId, "api"),
     ]);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to save exchange rate";
@@ -201,7 +209,7 @@ async function workspaceRoute(request: Request, env: Env, auth: NonNullable<Awai
     statements.push(env.DB.prepare("INSERT INTO workspace_records(id,company_id,record_type,parent_id,record_key,quantity,payload_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING")
       .bind(item.id, user.company_id, type, parentId, recordKey, quantity, payloadJson, now, now));
     if (type !== "activity") statements.push(env.DB.prepare("INSERT INTO audit_log(id,company_id,entity_type,entity_id,action,changes_json,user_id,ip,request_id,source) SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()>0")
-      .bind(uuid7(), user.company_id, type, item.id, "created", "[]", user.id, request.headers.get("cf-connecting-ip"), request.headers.get("cf-ray") ?? uuid7(), "workspace"));
+      .bind(uuid7(), user.company_id, type, item.id, "created", "[]", actorId(env, user.id), request.headers.get("cf-connecting-ip"), request.headers.get("cf-ray") ?? uuid7(), "workspace"));
   }
   try {
     await env.DB.batch(statements);
@@ -221,12 +229,15 @@ async function workspaceRoute(request: Request, env: Env, auth: NonNullable<Awai
 
 async function route(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (env.DEMO_MODE === "true" && ["/api/v1/auth/bootstrap-admin", "/api/v1/auth/login", "/api/v1/auth/logout"].includes(url.pathname)) {
+      return json({ error: "Authentication is disabled in demo mode" }, 404);
+    }
     if (url.pathname === "/api/v1/auth/bootstrap-admin" && request.method === "POST") return bootstrapAdmin(request, env);
     if (url.pathname === "/api/v1/auth/login" && request.method === "POST") return login(request, env);
-    const auth = await authenticate(request, env);
+    const auth = env.DEMO_MODE === "true" ? demoAuth : await authenticate(request, env);
     const publicFxRead = ["/api/v1/fx/latest", "/api/v1/fx/status", "/api/v1/fx/history", "/api/v1/convert"].includes(url.pathname) && request.method === "GET";
     if (url.pathname.startsWith("/api/v1/") && !auth && !["/api/v1/currencies"].includes(url.pathname) && !publicFxRead) return json({ error: "Authentication required" }, 401);
-    if (url.pathname === "/api/v1/auth/me" && request.method === "GET" && auth) return json({ user: auth.user });
+    if (url.pathname === "/api/v1/auth/me" && request.method === "GET" && auth) return json({ user: auth.user, demo_mode: env.DEMO_MODE === "true" });
     if (url.pathname === "/api/v1/auth/logout" && request.method === "POST" && auth) return logout(request, env, auth);
     if (url.pathname === "/api/v1/settings/company" && auth && ["GET", "PATCH"].includes(request.method)) {
       return settingsRoute(request, env, auth, request.method as "GET" | "PATCH");

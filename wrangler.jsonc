@@ -40,6 +40,7 @@
     },
     "production": {
       "name": "nexus-po",
+      "vars": { "DEMO_MODE": "true" },
       "d1_databases": [
         { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "a143a040-08a2-48c2-8eff-becb2d2365dd", "migrations_dir": "migrations" }
       ],

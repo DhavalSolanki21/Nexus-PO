@@ -7,6 +7,7 @@
 - Local development is `nexus-po-local`; `npm run dev` forces Wrangler local bindings and does not connect to production resources.
 - The GitHub Actions workflow validates production and staging with environment-specific dry runs. It does not deploy.
 - The top-level Wrangler config contains invalid guard IDs. Always select `production`, `staging`, or `local`; a deploy without `--env` cannot use local or production resources accidentally.
+- Production sets `DEMO_MODE=true`: unauthenticated visitors can read and write the demo tenant's D1 records. Do not store private or live business data in this demo environment.
 
 ## Create or locate account resources
 
@@ -65,10 +66,9 @@ npx wrangler deploy --env production
 
 Workers Builds defaults to plain `npx wrangler deploy`. Replace that default with the explicit production command to avoid the “multiple environments” ambiguity. `npm run deploy:production` runs the same command. The checked-in GitHub Actions workflow runs dry runs for both production and staging; it does not deploy.
 
-Store bootstrap secrets in Cloudflare, not in the repository:
+Production demo mode disables bootstrap and sign-in. For staging, store the bootstrap secret in Cloudflare, not in the repository:
 
 ```sh
-npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env production
 npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env staging
 ```
 

@@ -11,9 +11,23 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
 
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="demo-intro.css" />
 </head>
 <body>
   <div class="shell">
+    <section id="demo-intro" class="demo-intro" aria-labelledby="demo-intro-title">
+      <div class="demo-intro-card">
+        <div class="demo-intro-mark" aria-hidden="true">A</div>
+        <p class="demo-intro-edition">DEMO 08 · NEXUS ENGITECH</p>
+        <h1 id="demo-intro-title">ATLAS MODULES</h1>
+        <p class="demo-intro-product">A SOFTWISP ATLAS PRODUCT</p>
+        <div class="demo-intro-rule"></div>
+        <p class="demo-intro-description">A connected workspace for orders, inventory, documents, and imports.</p>
+        <p id="demo-error" class="demo-intro-error" role="status" hidden></p>
+        <button id="demo-intro-enter" class="button button-dark" type="button">Enter demo workspace <span aria-hidden="true">→</span></button>
+      </div>
+      <span class="demo-intro-caption">NEXUS ENGITECH · ATLAS MODULES</span>
+    </section>
     <aside class="sidebar">
       <a class="brand" href="#dashboard" aria-label="Atlas Modules Demo — A Softwisp Atlas product"><span class="brand-wordmark"><b>ATLAS MODULES</b><small>A SOFTWISP ATLAS PRODUCT</small><em>DEMO</em></span></a>
       <div class="nav-label">WORKSPACE</div>
@@ -26,7 +40,6 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="storage-note"><span class="storage-dot"></span><span><b>Company database</b><small>Records saved to D1</small></span></div>
-        <div class="user-block"><div class="avatar">AT</div><span><b>Atlas Modules Demo</b><small>Softwisp Atlas product</small></span><span class="more">···</span></div>
       </div>
     </aside>
 
@@ -123,6 +136,7 @@
   <div id="toast" class="toast" role="status"></div>
   <dialog id="login-dialog" class="dialog login-dialog"><form id="login-form"><div class="dialog-head"><div><p class="eyebrow">ATLAS MODULES DEMO</p><h2>Sign in to your workspace</h2><p>Your business records load from the company database. This app does not save business data in browser storage.</p></div></div><label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label><p id="login-message" class="subtitle" role="status"></p><div class="dialog-foot"><span>Ask your administrator for an account.</span><button class="button button-dark" type="submit">Sign in</button></div></form></dialog>
   <script src="app.js"></script>
+  <script src="demo-intro.js"></script>
 
 </body>
 </html>
