@@ -18,3 +18,4 @@ CHANGELOG.md
 .dev.vars.example
 .gitignore
 .assetsignore
+tsconfig.json

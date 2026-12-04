@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align Wrangler and package naming with the `nexus-po` Worker; make production the top-level target, staging a named environment, and local bindings explicit.
+- Make deploy and D1 migration scripts select their target environment explicitly; exclude TypeScript project configuration from public assets.
 - Move the order/release/document/activity workflow from browser persistence to authenticated, company-scoped D1 records; add sign-in gating and one-time migration of legacy local records.
 - Enforce order ownership and release quantity limits in the database and audit persisted business-record writes.
 - Rebrand the browser app and generated document previews as Atlas Modules Demo, with an A Softwisp Atlas Product text wordmark; remove the old Nexus SVG asset.
