@@ -1,5 +1,9 @@
-import type { Env } from "./index";
 import { uuid7 } from "./auth";
+
+interface BackupEnv {
+  DB: D1Database;
+  BACKUPS: R2Bucket;
+}
 
 const encoder = new TextEncoder();
 const dayMs = 24 * 60 * 60 * 1000;
@@ -57,7 +61,7 @@ async function uploadCompressedStream(stream: ReadableStream<Uint8Array>, upload
   }
 }
 
-async function serializeDatabase(env: Env, key: string, date: Date): Promise<void> {
+async function serializeDatabase(env: BackupEnv, key: string, date: Date): Promise<void> {
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const gzip = new CompressionStream("gzip") as unknown as TransformStream<Uint8Array, Uint8Array>;
   const upload = await env.BACKUPS.createMultipartUpload(key, {
@@ -102,7 +106,7 @@ async function serializeDatabase(env: Env, key: string, date: Date): Promise<voi
   }
 }
 
-async function retainBackups(env: Env, now: Date): Promise<void> {
+async function retainBackups(env: BackupEnv, now: Date): Promise<void> {
   let cursor: string | undefined;
   const expired: string[] = [];
   do {
@@ -120,7 +124,7 @@ async function retainBackups(env: Env, now: Date): Promise<void> {
   for (let offset = 0; offset < expired.length; offset += 1000) await env.BACKUPS.delete(expired.slice(offset, offset + 1000));
 }
 
-export async function createBackup(env: Env, kind: "daily" | "manual" = "daily", now = new Date()): Promise<string> {
+export async function createBackup(env: BackupEnv, kind: "daily" | "manual" = "daily", now = new Date()): Promise<string> {
   const date = istDate(now);
   const [year, month, day] = date.split("/");
   const key = kind === "manual"
@@ -138,13 +142,13 @@ export async function createBackup(env: Env, kind: "daily" | "manual" = "daily",
   return key;
 }
 
-export async function recordBackupAudit(env: Env, key: string, userId: string | null = null, action = "created"): Promise<void> {
+export async function recordBackupAudit(env: BackupEnv, key: string, userId: string | null = null, action = "created"): Promise<void> {
   await env.DB.prepare(
     "INSERT INTO audit_log(id,company_id,entity_type,entity_id,action,changes_json,user_id,request_id,source) VALUES(?,?,?,?,?,?,?,?,?)",
   ).bind(uuid7(), "nexus-engitech", "backup", key, action, "[]", userId, uuid7(), "backup").run();
 }
 
-export async function downloadLatestBackup(env: Env): Promise<Response> {
+export async function downloadLatestBackup(env: BackupEnv): Promise<Response> {
   let cursor: string | undefined;
   let latest: R2Object | undefined;
   do {

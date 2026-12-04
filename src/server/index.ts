@@ -1,13 +1,10 @@
 import { authenticate, authorize, bootstrapAdmin, login, logout } from "./auth";
 import { companySettingsSchema, exchangeRateSchema } from "../../shared/schemas/auth";
 import { uuid7 } from "./auth";
-import { createBackup, downloadLatestBackup, recordBackupAudit } from "./backup";
 import { fxRoute, refreshFx } from "./fx";
 
 export interface Env {
   DB: D1Database;
-  FILES: R2Bucket;
-  BACKUPS: R2Bucket;
   FX_CACHE: KVNamespace;
   ASSETS: Fetcher;
   BOOTSTRAP_ADMIN_SECRET?: string;
@@ -115,21 +112,6 @@ async function exchangeRateRoute(request: Request, env: Env, user: NonNullable<A
     return json({ error: message.includes("UNIQUE") ? "A rate already exists for that currency, date, and type" : "Unable to save exchange rate" }, message.includes("UNIQUE") ? 409 : 422);
   }
   return json({ id, ...parsed.data }, 201);
-}
-
-async function backupRoute(request: Request, env: Env, user: NonNullable<Awaited<ReturnType<typeof authenticate>>>): Promise<Response> {
-  const action = request.method === "GET" ? "read" : "update";
-  if (!(await authorize(env, user.user, "settings", action))) return json({ error: "Forbidden" }, 403);
-  if (request.method === "GET") {
-    const response = await downloadLatestBackup(env);
-    const key = response.headers.get("x-backup-key");
-    if (response.ok && key) await recordBackupAudit(env, key, user.user.id, "downloaded");
-    return response;
-  }
-  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  const key = await createBackup(env, "manual");
-  await recordBackupAudit(env, key, user.user.id);
-  return json({ key, created_at: new Date().toISOString() }, 201);
 }
 
 async function auditLogRoute(request: Request, env: Env, user: NonNullable<Awaited<ReturnType<typeof authenticate>>>): Promise<Response> {
@@ -252,7 +234,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/api/v1/exchange-rates" && auth) return exchangeRateRoute(request, env, auth);
     if (url.pathname.startsWith("/api/v1/fx/") && (auth || publicFxRead)) return fxRoute(request, env, auth?.user.company_id ?? "nexus-engitech", auth?.user.role ?? "viewer");
     if (url.pathname === "/api/v1/convert" && publicFxRead) return fxRoute(request, env, "nexus-engitech", "viewer");
-    if (url.pathname === "/api/v1/settings/backups" && auth) return backupRoute(request, env, auth);
+    if (url.pathname === "/api/v1/settings/backups" && auth) return json({ error: "Backups are temporarily unavailable for this demo because R2 storage is not configured." }, 503);
     if (url.pathname === "/api/v1/audit-log" && auth) return auditLogRoute(request, env, auth);
     if (url.pathname === "/api/v1/workspace" && auth) return workspaceRoute(request, env, auth);
     if (url.pathname === "/api/health") {
@@ -299,9 +281,8 @@ export default {
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {
     context.waitUntil((async () => {
       if (controller.cron === "0 * * * *") { await refreshFx(env); return; }
+      if (controller.cron !== "30 20 * * *") return;
       await env.DB.prepare("DELETE FROM auth_rate_limits WHERE window_started_at < ?").bind(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()).run();
-      const key = await createBackup(env, "daily");
-      await recordBackupAudit(env, key);
     })());
   },
 };

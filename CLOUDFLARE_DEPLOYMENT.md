@@ -15,7 +15,6 @@ Run `npx wrangler login` once, then list resources before creating anything so e
 ```sh
 npx wrangler d1 list
 npx wrangler kv namespace list
-npx wrangler r2 bucket list
 ```
 
 If a D1 database is missing, create it and copy the returned ID into its `database_id` in `wrangler.jsonc`:
@@ -36,16 +35,7 @@ npx wrangler kv namespace create nexus-po-fx-staging
 
 Set `<SET_PRODUCTION_FX_CACHE_NAMESPACE_ID>` under `env.production` and `<SET_STAGING_FX_CACHE_NAMESPACE_ID>` under `env.staging`. `FX_CACHE` is required: `src/server/fx.ts` uses it for refresh status and refresh throttling. The top-level `<SELECT_WRANGLER_ENV>` values are deliberate guards, not Cloudflare namespace IDs.
 
-Create only the R2 buckets that are absent from the account listing:
-
-```sh
-npx wrangler r2 bucket create nexus-ops-files-prod
-npx wrangler r2 bucket create nexus-ops-backups-prod
-npx wrangler r2 bucket create nexus-ops-files-staging
-npx wrangler r2 bucket create nexus-ops-backups-staging
-```
-
-`FILES` and `BACKUPS` bindings use these names consistently in local, staging, and production. `BACKUPS` is used by backup code; `FILES` is reserved for uploaded source files and currently has no application read/write path. Wrangler local emulation does not require creating remote local-named R2 buckets.
+R2 is intentionally not configured in any Wrangler environment for the demo because R2 usage is not currently funded. Do not create or bind R2 buckets for this demo. The authenticated `/api/v1/settings/backups` endpoint returns HTTP 503, and scheduled backup execution is disabled. Backup implementation source remains dormant for future reactivation.
 
 The strings `local-database-id` and `local-fx-cache` only identify Miniflare's local D1/KV state. They are configured under `env.local`, and all local commands include `--local`; never copy these values into a remote environment.
 
@@ -82,4 +72,4 @@ npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env production
 npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env staging
 ```
 
-The Worker uses static assets from the repository root. `.assetsignore` excludes server source, migrations, development dependencies, TypeScript configuration, and project documentation from public assets. The application entry points (`index.html`, `app.js`, `styles.css`) remain publishable. Production and staging each have hourly FX refresh and nightly backup cron triggers; local has no scheduled triggers.
+The Worker uses static assets from the repository root. `.assetsignore` excludes server source, migrations, development dependencies, TypeScript configuration, and project documentation from public assets. The application entry points (`index.html`, `app.js`, `styles.css`) remain publishable. Production has an hourly FX refresh cron and no scheduled backup cron. Staging retains hourly FX refresh and nightly D1 auth-rate cleanup; local has no scheduled triggers. The backups API remains routed but returns 503 in the demo without making R2 requests.

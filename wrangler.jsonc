@@ -23,10 +23,6 @@
       "d1_databases": [
         { "binding": "DB", "database_name": "nexus-ops-local", "database_id": "local-database-id", "migrations_dir": "migrations" }
       ],
-      "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "nexus-ops-files-local" },
-        { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-local" }
-      ],
       "kv_namespaces": [
         { "binding": "FX_CACHE", "id": "local-fx-cache" }
       ],
@@ -36,10 +32,6 @@
       "name": "nexus-po-staging",
       "d1_databases": [
         { "binding": "DB", "database_name": "nexus-ops-staging", "database_id": "<SET_STAGING_D1_DATABASE_ID>", "migrations_dir": "migrations" }
-      ],
-      "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "nexus-ops-files-staging" },
-        { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-staging" }
       ],
       "kv_namespaces": [
         { "binding": "FX_CACHE", "id": "<SET_STAGING_FX_CACHE_NAMESPACE_ID>" }
@@ -51,14 +43,10 @@
       "d1_databases": [
         { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "a143a040-08a2-48c2-8eff-becb2d2365dd", "migrations_dir": "migrations" }
       ],
-      "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "nexus-ops-files-prod" },
-        { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-prod" }
-      ],
       "kv_namespaces": [
         { "binding": "FX_CACHE", "id": "fd217f9069c241618de7f42b0aa3278e" }
       ],
-      "triggers": { "crons": ["0 * * * *", "30 20 * * *"] }
+      "triggers": { "crons": ["0 * * * *"] }
     }
   }
 }
