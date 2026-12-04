@@ -1,0 +1,11 @@
+ALTER TABLE companies ADD COLUMN so_approval_threshold_minor INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE companies ADD COLUMN po_approval_threshold_minor INTEGER NOT NULL DEFAULT 10000000;
+ALTER TABLE companies ADD COLUMN po_admin_threshold_minor INTEGER NOT NULL DEFAULT 100000000;
+ALTER TABLE companies ADD COLUMN default_signatory_name TEXT;
+ALTER TABLE companies ADD COLUMN default_signatory_designation TEXT;
+ALTER TABLE companies ADD COLUMN gstin TEXT;
+ALTER TABLE companies ADD COLUMN iec TEXT;
+ALTER TABLE companies ADD COLUMN lut_arn TEXT;
+ALTER TABLE companies ADD COLUMN lut_valid_from TEXT;
+ALTER TABLE companies ADD COLUMN lut_valid_to TEXT;
+ALTER TABLE companies ADD COLUMN address_json TEXT NOT NULL DEFAULT '{}';

@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nexus-operations",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "nexus-ops-local", "database_id": "local-database-id", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "nexus-ops-files-local" },
+    { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-local" }
+  ],
+  "triggers": { "crons": ["30 20 * * *"] },
+  "env": {
+    "staging": {
+      "name": "nexus-operations-staging",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "nexus-ops-staging", "database_id": "<configure-staging-database-id>", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "nexus-ops-files-staging" },
+        { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-staging" }
+      ]
+    },
+    "production": {
+      "name": "nexus-operations-production",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "<configure-production-database-id>", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "nexus-ops-files-prod" },
+        { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-prod" }
+      ]
+    }
+  }
+}

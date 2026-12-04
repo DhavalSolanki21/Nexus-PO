@@ -1,0 +1,25 @@
+{
+  "name": "nexus-operations",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply nexus-ops-local --local",
+    "db:migrate:staging": "wrangler d1 migrations apply nexus-ops-staging --env staging --remote",
+    "db:migrate:production": "wrangler d1 migrations apply nexus-ops-prod --env production --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
