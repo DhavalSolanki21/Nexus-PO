@@ -2,10 +2,11 @@
 
 ## Worker and environment names
 
-- Production is the top-level Worker named `nexus-po`, matching the connected Workers Builds project.
+- Production is the explicit `production` environment and targets the connected Worker named `nexus-po`.
 - Staging is the separate `nexus-po-staging` Wrangler environment.
 - Local development is `nexus-po-local`; `npm run dev` forces Wrangler local bindings and does not connect to production resources.
-- The repo has no GitHub Actions deployment workflow. Workers Builds deployment settings are configured in the Cloudflare dashboard, not in Git.
+- The GitHub Actions workflow validates production and staging with environment-specific dry runs. It does not deploy.
+- The top-level Wrangler config contains invalid guard IDs. Always select `production`, `staging`, or `local`; a deploy without `--env` cannot use local or production resources accidentally.
 
 ## Create or locate account resources
 
@@ -24,7 +25,7 @@ npx wrangler d1 create nexus-ops-prod
 npx wrangler d1 create nexus-ops-staging
 ```
 
-Set `<SET_PRODUCTION_D1_DATABASE_ID>` on the top-level `DB` binding and `<SET_STAGING_D1_DATABASE_ID>` under `env.staging`. Do not use the local sentinel as either value.
+Set `<SET_PRODUCTION_D1_DATABASE_ID>` under `env.production` and `<SET_STAGING_D1_DATABASE_ID>` under `env.staging`. Do not use the local sentinel as either value.
 
 If an FX KV namespace is missing, create one per remote environment and copy each returned ID into the matching `FX_CACHE` binding:
 
@@ -33,7 +34,7 @@ npx wrangler kv namespace create nexus-po-fx-production
 npx wrangler kv namespace create nexus-po-fx-staging
 ```
 
-Set `<SET_PRODUCTION_FX_CACHE_NAMESPACE_ID>` and `<SET_STAGING_FX_CACHE_NAMESPACE_ID>`. `FX_CACHE` is required: `src/server/fx.ts` uses it for refresh status and refresh throttling.
+Set `<SET_PRODUCTION_FX_CACHE_NAMESPACE_ID>` under `env.production` and `<SET_STAGING_FX_CACHE_NAMESPACE_ID>` under `env.staging`. `FX_CACHE` is required: `src/server/fx.ts` uses it for refresh status and refresh throttling. The top-level `<SELECT_WRANGLER_ENV>` values are deliberate guards, not Cloudflare namespace IDs.
 
 Create only the R2 buckets that are absent from the account listing:
 
@@ -64,20 +65,20 @@ npm run db:migrate:production
 npm run deploy:production
 ```
 
-These scripts explicitly choose the Wrangler environment. Production uses `--env=""` because the existing production Worker is the top-level `nexus-po`; staging uses `--env staging` and becomes `nexus-po-staging`.
+These scripts explicitly choose their Wrangler environments. Production uses `--env production` and sets the environment's Worker name to the existing `nexus-po`; staging uses `--env staging` and the Worker name `nexus-po-staging`.
 
 In **Workers & Pages → nexus-po → Settings → Build**, set the Workers Builds **Deploy command** to:
 
 ```text
-npm run deploy:production
+npx wrangler deploy --env production
 ```
 
-Workers Builds defaults to plain `npx wrangler deploy`. Do not leave that default: selecting the package script makes the production target explicit and avoids the “multiple environments” ambiguity. There is no checked-in GitHub Actions workflow to edit.
+Workers Builds defaults to plain `npx wrangler deploy`. Replace that default with the explicit production command to avoid the “multiple environments” ambiguity. `npm run deploy:production` runs the same command. The checked-in GitHub Actions workflow runs dry runs for both production and staging; it does not deploy.
 
 Store bootstrap secrets in Cloudflare, not in the repository:
 
 ```sh
-npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env=""
+npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env production
 npx wrangler secret put BOOTSTRAP_ADMIN_SECRET --env staging
 ```
 

@@ -9,18 +9,14 @@
     "run_worker_first": true,
     "not_found_handling": "404-page"
   },
-  // The top-level Worker is production and matches the existing Workers Builds target: nexus-po.
+  // The top-level config intentionally has unusable IDs as a fail-closed guard.
+  // Always select --env production, --env staging, or --env local for deployment/dev.
   "d1_databases": [
-    { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "<SET_PRODUCTION_D1_DATABASE_ID>", "migrations_dir": "migrations" }
-  ],
-  "r2_buckets": [
-    { "binding": "FILES", "bucket_name": "nexus-ops-files-prod" },
-    { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-prod" }
+    { "binding": "DB", "database_name": "nexus-po-environment-required", "database_id": "<SELECT_WRANGLER_ENV>", "migrations_dir": "migrations" }
   ],
   "kv_namespaces": [
-    { "binding": "FX_CACHE", "id": "<SET_PRODUCTION_FX_CACHE_NAMESPACE_ID>" }
+    { "binding": "FX_CACHE", "id": "<SELECT_WRANGLER_ENV>" }
   ],
-  "triggers": { "crons": ["0 * * * *", "30 20 * * *"] },
   "env": {
     "local": {
       "name": "nexus-po-local",
@@ -47,6 +43,20 @@
       ],
       "kv_namespaces": [
         { "binding": "FX_CACHE", "id": "<SET_STAGING_FX_CACHE_NAMESPACE_ID>" }
+      ],
+      "triggers": { "crons": ["0 * * * *", "30 20 * * *"] }
+    },
+    "production": {
+      "name": "nexus-po",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "nexus-ops-prod", "database_id": "<SET_PRODUCTION_D1_DATABASE_ID>", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "nexus-ops-files-prod" },
+        { "binding": "BACKUPS", "bucket_name": "nexus-ops-backups-prod" }
+      ],
+      "kv_namespaces": [
+        { "binding": "FX_CACHE", "id": "<SET_PRODUCTION_FX_CACHE_NAMESPACE_ID>" }
       ],
       "triggers": { "crons": ["0 * * * *", "30 20 * * *"] }
     }
