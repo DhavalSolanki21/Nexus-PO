@@ -6,6 +6,7 @@ node_modules/**
 .wrangler/**
 migrations/**
 scripts/**
+reference/**
 shared/**
 src/**
 tests/**

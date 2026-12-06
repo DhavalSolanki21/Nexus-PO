@@ -1,0 +1,31 @@
+{
+  "invoice_no": "INV-DEMO-0001",
+  "date": "06/Dec/2026",
+  "exporter_ref": "DEMO-REF",
+  "gstin": "DEMO ONLY",
+  "iec_no": "DEMO-IEC",
+  "consignee": ["Demo Buyer Ltd.", "12 Example Street", "Sample City, Germany"],
+  "buyer": ["Demo Buyer Ltd."],
+  "pre_carriage_by": "SEA",
+  "place_of_receipt": "Shapar",
+  "country_of_origin": "INDIA",
+  "country_of_final_destination": "Germany",
+  "vessel_flight_no": "DEMO VESSEL",
+  "port_of_loading": "Mundra",
+  "port_of_discharge": "Hamburg",
+  "final_destination": "Sample City",
+  "terms_of_delivery": "FOB Mundra",
+  "payment_terms": "30 DAYS",
+  "goods_heading": "DEMO MACHINED COMPONENTS",
+  "hs_code": "00000000",
+  "currency_symbol": "EUR",
+  "items": [
+    { "marks": "DEMO-PO-001", "description": "Sample forged component", "qty": "10", "weight": "25.500", "rate": "12.50" }
+  ],
+  "tax_note": "DEMO EXPORT UNDER LUT",
+  "declaration_exporter_name": "DEMO COMPANY",
+  "net_wt": "25.500 kg",
+  "gross_wt": "27.000 kg",
+  "cases": "1",
+  "size": "DEMO SIZE"
+}

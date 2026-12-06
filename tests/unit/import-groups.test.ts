@@ -24,6 +24,14 @@ describe("grouped PO spreadsheet import", () => {
     expect(result.orders).toHaveLength(1);
     expect(result.errors).toMatchObject([{ row: 2, messages: ["Customer is required", "Quantity must be a positive number"] }]);
   });
+  it("tracks original spreadsheet row ranges for resumed chunks", () => {
+    const rows = [
+      { po: "P-1", customer: "Acme", item: "Bolt", quantity: "2" },
+      { po: "P-1", customer: "Acme", item: "Nut", quantity: "3" },
+    ];
+    const result = groupImportRows(rows, (row, key) => (row as Record<string, unknown>)[key], undefined, 2);
+    expect(result.orders[0]).toMatchObject({ sourceRowStart: 2, sourceRowEnd: 3 });
+  });
   it("reports fractional quantities before the legacy integer database rejects a chunk", () => {
     const result = groupImportRows([{ po: "P1", customer: "Acme", item: "A", quantity: "1.25" }], (row, key) => (row as Record<string, unknown>)[key]);
     expect(result.orders).toHaveLength(0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { releaseWeights } from "../../shared/operations/weights.js";
+import { releaseWeights, weightFromKg, weightToKg } from "../../assets/client/weights.js";
 
 describe("release weight allocation", () => {
   it("allocates the PO net and gross weights proportionally to released quantity", () => {
@@ -24,5 +24,21 @@ describe("release weight allocation", () => {
   it("returns missing totals as null instead of converting blanks to zero", () => {
     expect(releaseWeights({ orderNetKg: "", orderGrossKg: "", orderQuantity: 100, releaseQuantity: 40 }))
       .toEqual({ netKg: null, grossKg: null });
+  });
+
+  it("converts display units to canonical kilograms and back", () => {
+    expect(weightToKg("1.2", "ton")).toBe(1200);
+    expect(weightToKg("1200", "kg")).toBe(1200);
+    expect(weightFromKg(1200, "ton")).toBe(1.2);
+    expect(weightToKg("2", "quintal")).toBe(200);
+    expect(weightToKg("1000", "g")).toBe(1);
+    expect(weightToKg("", "kg")).toBeNull();
+  });
+
+  it("keeps multiple release slips aligned with PO totals", () => {
+    const first = releaseWeights({ orderNetKg: 500, orderGrossKg: 550, orderQuantity: 100, releaseQuantity: 40 });
+    const second = releaseWeights({ orderNetKg: 500, orderGrossKg: 550, orderQuantity: 100, releaseQuantity: 60 });
+    expect(first.netKg! + second.netKg!).toBe(500);
+    expect(first.grossKg! + second.grossKg!).toBe(550);
   });
 });
