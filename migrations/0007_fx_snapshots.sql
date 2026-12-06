@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS fx_settings (
   company_id TEXT PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
   refresh_minutes INTEGER NOT NULL DEFAULT 60 CHECK(refresh_minutes BETWEEN 15 AND 1440),
   primary_provider TEXT NOT NULL DEFAULT 'frankfurter',
-  fallback_provider TEXT NOT NULL DEFAULT 'open_er_api',
+  fallback_provider TEXT NOT NULL DEFAULT 'ecb',
   default_spread_percent TEXT NOT NULL DEFAULT '0',
   stale_after_hours INTEGER NOT NULL DEFAULT 24 CHECK(stale_after_hours BETWEEN 1 AND 168),
   show_on_dashboard INTEGER NOT NULL DEFAULT 1 CHECK(show_on_dashboard IN (0,1)),

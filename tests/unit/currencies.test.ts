@@ -5,7 +5,7 @@ import { bootstrapAdminSchema, exchangeRateSchema, loginSchema } from "../../sha
 describe("currency reference data", () => {
   it("puts the configured top 12 currencies first in order", () => {
     expect(currencies.slice(0, 12).map(({ code }) => code)).toEqual([
-      "INR", "USD", "EUR", "GBP", "AED", "JPY", "CNY", "SGD", "AUD", "CAD", "CHF", "SAR",
+      "INR", "USD", "EUR", "GBP", "AED", "JPY", "SGD", "CNY", "CAD", "AUD", "CHF", "SAR",
     ]);
   });
 

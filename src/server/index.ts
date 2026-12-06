@@ -1,6 +1,7 @@
 import { authenticate, authorize, bootstrapAdmin, login, logout } from "./auth";
 import { companySettingsSchema, exchangeRateSchema } from "../../shared/schemas/auth";
 import { uuid7 } from "./auth";
+import { apiErrorPayload } from "../../shared/api/errors";
 import { fxRoute, refreshFx } from "./fx";
 import type { AuthContext } from "./auth";
 
@@ -235,7 +236,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/api/v1/auth/bootstrap-admin" && request.method === "POST") return bootstrapAdmin(request, env);
     if (url.pathname === "/api/v1/auth/login" && request.method === "POST") return login(request, env);
     const auth = env.DEMO_MODE === "true" ? demoAuth : await authenticate(request, env);
-    const publicFxRead = ["/api/v1/fx/latest", "/api/v1/fx/status", "/api/v1/fx/history", "/api/v1/convert"].includes(url.pathname) && request.method === "GET";
+    const publicFxRead = ["/api/v1/fx/latest", "/api/v1/fx/status", "/api/v1/fx/history", "/api/v1/convert", "/api/fx"].includes(url.pathname) && request.method === "GET";
     if (url.pathname.startsWith("/api/v1/") && !auth && !["/api/v1/currencies"].includes(url.pathname) && !publicFxRead) return json({ error: "Authentication required" }, 401);
     if (url.pathname === "/api/v1/auth/me" && request.method === "GET" && auth) return json({ user: auth.user, demo_mode: env.DEMO_MODE === "true" });
     if (url.pathname === "/api/v1/auth/logout" && request.method === "POST" && auth) return logout(request, env, auth);
@@ -243,12 +244,12 @@ async function route(request: Request, env: Env): Promise<Response> {
       return settingsRoute(request, env, auth, request.method as "GET" | "PATCH");
     }
     if (url.pathname === "/api/v1/exchange-rates" && auth) return exchangeRateRoute(request, env, auth);
-    if (url.pathname.startsWith("/api/v1/fx/") && (auth || publicFxRead)) return fxRoute(request, env, auth?.user.company_id ?? "nexus-engitech", auth?.user.role ?? "viewer");
+    if ((url.pathname.startsWith("/api/v1/fx/") || url.pathname === "/api/fx") && (auth || publicFxRead)) return fxRoute(request, env, auth?.user.company_id ?? "nexus-engitech", auth?.user.role ?? "viewer");
     if (url.pathname === "/api/v1/convert" && publicFxRead) return fxRoute(request, env, "nexus-engitech", "viewer");
     if (url.pathname === "/api/v1/settings/backups" && auth) return json({ error: "Backups are temporarily unavailable for this demo because R2 storage is not configured." }, 503);
     if (url.pathname === "/api/v1/audit-log" && auth) return auditLogRoute(request, env, auth);
     if (url.pathname === "/api/v1/workspace" && auth) return workspaceRoute(request, env, auth);
-    if (url.pathname === "/api/health") {
+    if (url.pathname === "/health" || url.pathname === "/api/health") {
       try {
         await env.DB.prepare("SELECT 1 AS ok").first();
         return json({ status: "ok", database: "ok", timestamp: new Date().toISOString() });
@@ -270,14 +271,22 @@ async function route(request: Request, env: Env): Promise<Response> {
     return env.ASSETS.fetch(request);
 }
 
-function secure(response: Response, request: Request): Response {
+async function secure(response: Response, request: Request): Promise<Response> {
   const headers = new Headers(response.headers);
   headers.set("x-content-type-options", "nosniff");
   headers.set("x-frame-options", "DENY");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("x-robots-tag", "noindex, nofollow, noarchive");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
   headers.set("content-security-policy", "default-src 'self'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
   if (new URL(request.url).protocol === "https:") headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+  if (new URL(request.url).pathname.startsWith("/api/") && response.status >= 400) {
+    let body: Record<string, unknown> = {};
+    try { const parsed: unknown = await response.clone().json(); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed as Record<string, unknown>; } catch { body = {}; }
+    const requestId = request.headers.get("cf-ray") ?? uuid7();
+    headers.set("content-type", "application/json; charset=utf-8");
+    return new Response(JSON.stringify(apiErrorPayload(response.status, body, requestId)), { status: response.status, statusText: response.statusText, headers });
+  }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -285,8 +294,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try { return secure(await route(request, env), request); }
     catch (error) {
-      console.error(JSON.stringify({ event: "request_failed", request_id: request.headers.get("cf-ray") ?? "local", error: error instanceof Error ? error.name : "UnknownError" }));
-      return secure(json({ error: "Internal server error" }, 500), request);
+      const requestId = request.headers.get("cf-ray") ?? uuid7();
+      console.error(JSON.stringify({ event: "request_failed", request_id: requestId, error: error instanceof Error ? error.name : "UnknownError" }));
+      return secure(json({ code: "INTERNAL_ERROR", message: "Internal server error", request_id: requestId }, 500), request);
     }
   },
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {

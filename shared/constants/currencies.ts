@@ -6,7 +6,7 @@ export interface Currency {
   topRank: number | null;
 }
 
-const priority = ["INR", "USD", "EUR", "GBP", "AED", "JPY", "CNY", "SGD", "AUD", "CAD", "CHF", "SAR"];
+const priority = ["INR", "USD", "EUR", "GBP", "AED", "JPY", "SGD", "CNY", "CAD", "AUD", "CHF", "SAR"];
 const prioritySymbols: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£", AED: "د.إ", JPY: "¥", CNY: "¥", SGD: "S$", AUD: "A$", CAD: "C$", CHF: "CHF", SAR: "﷼" };
 const zeroDecimal = new Set([
   "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF",
