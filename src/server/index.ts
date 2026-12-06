@@ -701,7 +701,16 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (request.method === "GET" && printDocumentMatch) {
       const shellUrl = new URL(request.url);
       shellUrl.pathname = "/index.html";
-      return env.ASSETS.fetch(new Request(shellUrl, request));
+      const shell = await env.ASSETS.fetch(new Request(shellUrl, request));
+      if (!shell.ok) return shell;
+      const html = await shell.text();
+      const clientScript = /<script\b[^>]*\bsrc=["']app\.js["'][^>]*><\/script>/i;
+      if (!clientScript.test(html)) return new Response("The document print page could not be prepared.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+      const script = `<script>window.NEXUS_PRINT_DOCUMENT_ID=${JSON.stringify(printDocumentMatch[1])};</script>`;
+      return new Response(html.replace(clientScript, `${script}<script src="app.js"></script>`), {
+        status: shell.status,
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);

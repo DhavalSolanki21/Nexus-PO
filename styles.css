@@ -625,6 +625,43 @@ textarea:focus-visible {
   background: var(--brand-soft);
 }
 
+.nav-item:focus-visible,
+.sidebar-toggle:focus-visible,
+.brand:focus-visible,
+.text-link:focus-visible,
+.po-link:focus-visible,
+.button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.chart-bar-track i,
+.horizontal-bar-track i {
+  background: var(--brand);
+}
+
+.nav-count,
+.shell.sidebar-collapsed .nav-count {
+  background: var(--brand);
+  color: #fff;
+}
+
+.nav-item.active,
+.shell.sidebar-expanded .nav-item.active {
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 0 var(--brand);
+  border-color: #f0d3c4;
+}
+
+.shell.sidebar-expanded .nav-item.active .nav-count {
+  background: var(--brand);
+  color: #fff;
+}
+
 .inline-actions {
   display: flex;
   flex-wrap: wrap;
