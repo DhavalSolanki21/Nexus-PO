@@ -4,6 +4,8 @@
 .github/**
 node_modules/**
 .wrangler/**
+.wrangler-logs/**
+exports/**
 migrations/**
 scripts/**
 reference/**
